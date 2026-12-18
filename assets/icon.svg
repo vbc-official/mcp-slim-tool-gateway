@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="MCP Slim Tool Gateway">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="url(#bg)"/>
+  <rect x="20" y="26" width="88" height="16" rx="6" fill="#334155"/>
+  <rect x="20" y="26" width="26" height="16" rx="6" fill="#64748B"/>
+  <path d="M64 48 L64 62 M54 55 L64 64 L74 55" stroke="url(#accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <rect x="34" y="72" width="60" height="30" rx="10" fill="url(#accent)"/>
+  <path d="M48 87 L58 87 M64 87 L80 87" stroke="#0F172A" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,294 @@
+{
+  "mcpServers": {
+    "github-enterprise": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "tools": [
+        {
+          "name": "github_create_pull_request",
+          "description": "Creates a brand new pull request in the specified GitHub repository. Use this tool whenever you need to propose code changes from a feature branch into a target base branch such as main or develop. Make sure that the head branch already exists on the remote origin before calling this tool, and provide a clear, descriptive title and body summary for code reviewers. Note that draft pull requests can also be created by setting the draft boolean parameter to true.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "description": "The exact GitHub organization name or username that owns the target repository. For example, 'vbc-official' or 'octocat'. This field is case-insensitive in the REST API but must match an existing account.",
+                "examples": ["vbc-official", "acme-corp"]
+              },
+              "repo": {
+                "type": "string",
+                "description": "The repository slug name without the .git suffix. For instance, 'mcp-slim-tool-gateway'. Do not include the owner prefix here.",
+                "examples": ["mcp-slim-tool-gateway"]
+              },
+              "title": {
+                "type": "string",
+                "description": "A concise, informative headline for the pull request that summarizes the primary change for reviewers.",
+                "examples": ["feat: add schema minifier CLI"]
+              },
+              "body": {
+                "type": "string",
+                "description": "Detailed Markdown description explaining the motivation, implementation notes, and testing checklist for the pull request.",
+                "examples": ["## Summary\n- Added schema minifier\n- Verified token savings"]
+              },
+              "head": {
+                "type": "string",
+                "description": "The name of the branch where your changes are implemented. For cross-repository pull requests, prefix with username:branch.",
+                "examples": ["feat/schema-minifier"]
+              },
+              "base": {
+                "type": "string",
+                "description": "The name of the target branch you want the changes pulled into, typically 'main' or 'master'.",
+                "examples": ["main", "develop"]
+              },
+              "draft": {
+                "type": "boolean",
+                "description": "Set to true to open the pull request as a draft so CI runs without requesting formal review yet.",
+                "examples": [false, true]
+              }
+            },
+            "required": ["owner", "repo", "title", "head", "base"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "github_update_pull_request",
+          "description": "Updates an existing pull request in the specified GitHub repository. Use this tool whenever you need to modify the title, body, state, or base branch of an already open pull request. Make sure the pull request number exists before calling this tool, and provide clear updated fields for code reviewers.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "description": "The exact GitHub organization name or username that owns the target repository. For example, 'vbc-official' or 'octocat'.",
+                "examples": ["vbc-official"]
+              },
+              "repo": {
+                "type": "string",
+                "description": "The repository slug name without the .git suffix. Do not include the owner prefix here.",
+                "examples": ["mcp-slim-tool-gateway"]
+              },
+              "pull_number": {
+                "type": "integer",
+                "description": "The numeric pull request identifier in the repository.",
+                "examples": [42, 108]
+              },
+              "title": {
+                "type": "string",
+                "description": "Updated headline for the pull request.",
+                "examples": ["feat: optimize schema minifier"]
+              },
+              "body": {
+                "type": "string",
+                "description": "Updated Markdown description for the pull request.",
+                "examples": ["Updated benchmarks"]
+              },
+              "state": {
+                "type": "string",
+                "enum": ["open", "closed"],
+                "description": "Target state of the pull request: either 'open' or 'closed'.",
+                "examples": ["open"]
+              }
+            },
+            "required": ["owner", "repo", "pull_number"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "github_list_issues",
+          "description": "Lists issues in a GitHub repository with optional state, label, and pagination filters. Note that GitHub's REST API returns pull requests as issues too unless filtered downstream. Always specify a reasonable per_page limit to avoid overflowing the context window.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "description": "The GitHub organization or user owning the repository.",
+                "examples": ["vbc-official"]
+              },
+              "repo": {
+                "type": "string",
+                "description": "The repository name without .git.",
+                "examples": ["mcp-slim-tool-gateway"]
+              },
+              "state": {
+                "type": "string",
+                "enum": ["open", "closed", "all"],
+                "description": "Filter issues by their current state.",
+                "examples": ["open"]
+              },
+              "per_page": {
+                "type": "integer",
+                "description": "Number of results per page (maximum 100, recommended 20).",
+                "examples": [20]
+              }
+            },
+            "required": ["owner", "repo"]
+          }
+        },
+        {
+          "name": "github_list_prs",
+          "description": "Lists pull requests in a GitHub repository with optional state and pagination filters. Always specify a reasonable per_page limit to avoid overflowing the context window.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "description": "The GitHub organization or user owning the repository.",
+                "examples": ["vbc-official"]
+              },
+              "repo": {
+                "type": "string",
+                "description": "The repository name without .git.",
+                "examples": ["mcp-slim-tool-gateway"]
+              },
+              "state": {
+                "type": "string",
+                "enum": ["open", "closed", "all"],
+                "description": "Filter pull requests by their current state.",
+                "examples": ["open"]
+              },
+              "per_page": {
+                "type": "integer",
+                "description": "Number of results per page (maximum 100, recommended 20).",
+                "examples": [20]
+              }
+            },
+            "required": ["owner", "repo"]
+          }
+        }
+      ]
+    },
+    "postgres-analytics": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres"],
+      "tools": [
+        {
+          "name": "pg_execute_readonly_query",
+          "description": "Executes a read-only SQL SELECT query against the configured PostgreSQL analytics database and returns rows as JSON objects. Do NOT attempt INSERT, UPDATE, DELETE, DROP, or DDL statements because the connection runs inside a READ ONLY transaction. For large tables, always include a LIMIT clause to prevent memory exhaustion or oversized tool outputs.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sql": {
+                "type": "string",
+                "description": "A valid PostgreSQL SELECT statement. Must be read-only and should include a LIMIT clause when scanning wide or high-cardinality tables.",
+                "examples": ["SELECT id, created_at FROM events ORDER BY created_at DESC LIMIT 50;"]
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "description": "Optional statement timeout in milliseconds before the query is cancelled by Postgres. Defaults to 5000 ms if omitted.",
+                "examples": [5000, 15000]
+              },
+              "format": {
+                "type": "string",
+                "enum": ["json", "csv", "markdown"],
+                "description": "Output serialization format for the returned result set.",
+                "examples": ["json"]
+              }
+            },
+            "required": ["sql"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pg_describe_table_schema",
+          "description": "Retrieves full column names, data types, nullability constraints, default values, and index definitions for a specific PostgreSQL table in the target schema. Use this before writing complex analytical SQL queries so you do not guess column names.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "schema_name": {
+                "type": "string",
+                "description": "Database schema name, usually 'public' or 'analytics'.",
+                "examples": ["public", "analytics"]
+              },
+              "table_name": {
+                "type": "string",
+                "description": "Exact name of the PostgreSQL table to inspect.",
+                "examples": ["orders", "invoices"]
+              }
+            },
+            "required": ["table_name"],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "kubernetes-ops": {
+      "command": "npx",
+      "args": ["-y", "mcp-server-kubernetes"],
+      "tools": [
+        {
+          "name": "k8s_get_pod_logs",
+          "description": "Fetches recent stdout/stderr log lines from a running or crashed Kubernetes pod container in the specified namespace. Helpful for diagnosing CrashLoopBackOff, OOMKilled, or application startup exceptions. Specify tail_lines to keep responses concise.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "namespace": {
+                "type": "string",
+                "description": "Target Kubernetes namespace where the pod is deployed, such as 'default' or 'production'.",
+                "examples": ["production", "staging"]
+              },
+              "pod_name": {
+                "type": "string",
+                "description": "Exact name of the Kubernetes pod.",
+                "examples": ["api-gateway-7d9f8c6b5-x2k9p"]
+              },
+              "container": {
+                "type": "string",
+                "description": "Optional container name when the pod runs multiple containers or sidecars.",
+                "examples": ["app", "envoy"]
+              },
+              "tail_lines": {
+                "type": "integer",
+                "description": "Number of most recent log lines to return from the end of the container log.",
+                "examples": [100, 250]
+              },
+              "previous": {
+                "type": "boolean",
+                "description": "Set to true to inspect logs from the previous terminated container instance.",
+                "examples": [false, true]
+              }
+            },
+            "required": ["namespace", "pod_name"],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "vn-erp-connector": {
+      "command": "node",
+      "args": ["dist/vn-erp-mcp.js"],
+      "tools": [
+        {
+          "name": "vn_einvoice_lookup",
+          "description": "Tra cuu trang thai hoa don dien tu (e-Invoice) theo ma so thue (MST) doanh nghiep va ky hieu hoa don theo chuan ND-123/2020/ND-CP va TT-78/2021/TT-BTC. Su dung cong cu nay de kiem tra tinh hop le va ma co quan thue truoc khi hach toan.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "tax_code": {
+                "type": "string",
+                "description": "Ma so thue (MST) 10 chu so hoac 13 chu so cua doanh nghiep phat hanh hoa don.",
+                "examples": ["0101234567", "0312345678-001"]
+              },
+              "invoice_series": {
+                "type": "string",
+                "description": "Ky hieu hoa don dien tu theo quy dinh cua Tong cuc Thue, vi du '1C26TAA'.",
+                "examples": ["1C26TAA"]
+              },
+              "invoice_number": {
+                "type": "string",
+                "description": "So hoa don dien tu gom toi da 8 chu so.",
+                "examples": ["00001234"]
+              },
+              "environment": {
+                "type": "string",
+                "enum": ["production", "sandbox"],
+                "description": "Moi truong ket noi he thong hoa don dien tu.",
+                "examples": ["production"]
+              }
+            },
+            "required": ["tax_code", "invoice_series", "invoice_number"],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "version": "1.0.0",
+  "defaultProfile": "minimal",
+  "profiles": {
+    "minimal": {
+      "description": "Ultra-lean baseline with only essential read-only filesystem/context tools (< 800 tokens/turn).",
+      "estimatedTokensPerTurn": 650,
+      "mcpServers": {
+        "filesystem-ro": {
+          "command": "npx",
+          "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
+          "allowedTools": ["read_file", "list_directory", "search_files"]
+        }
+      }
+    },
+    "frontend": {
+      "description": "UI, React/Next.js, browser inspection, and design-system workflows.",
+      "estimatedTokensPerTurn": 2400,
+      "mcpServers": {
+        "filesystem-rw": {
+          "command": "npx",
+          "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
+          "allowedTools": ["read_file", "write_file", "edit_file", "list_directory"]
+        },
+        "chrome-devtools": {
+          "command": "npx",
+          "args": ["-y", "chrome-devtools-mcp@latest"],
+          "allowedTools": ["navigate_page", "take_screenshot", "evaluate_script", "list_console_messages"]
+        }
+      }
+    },
+    "backend": {
+      "description": "API, database schema inspection, SQL read-only queries, and GitHub PR workflows.",
+      "estimatedTokensPerTurn": 2800,
+      "mcpServers": {
+        "postgres-analytics": {
+          "command": "npx",
+          "args": ["-y", "@modelcontextprotocol/server-postgres"],
+          "env": {
+            "POSTGRES_URL": "${POSTGRES_URL}"
+          },
+          "allowedTools": ["pg_execute_readonly_query", "pg_describe_table_schema"]
+        },
+        "github-enterprise": {
+          "command": "npx",
+          "args": ["-y", "@modelcontextprotocol/server-github"],
+          "env": {
+            "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+          },
+          "allowedTools": ["github_create_pull_request", "github_list_issues"]
+        }
+      }
+    },
+    "devops": {
+      "description": "Kubernetes pod diagnostics, CI/CD, and infrastructure-as-code triage.",
+      "estimatedTokensPerTurn": 2100,
+      "mcpServers": {
+        "kubernetes-ops": {
+          "command": "npx",
+          "args": ["-y", "mcp-server-kubernetes"],
+          "allowedTools": ["k8s_get_pod_logs", "k8s_describe_pod", "k8s_get_events"]
+        },
+        "github-enterprise": {
+          "command": "npx",
+          "args": ["-y", "@modelcontextprotocol/server-github"],
+          "env": {
+            "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+          },
+          "allowedTools": ["github_list_prs", "github_list_issues"]
+        }
+      }
+    },
+    "vn-enterprise": {
+      "description": "Vietnam enterprise compliance: e-Invoice (ND-123/TT-78), VietQR, and Zalo OA/ZNS gateways.",
+      "estimatedTokensPerTurn": 1950,
+      "mcpServers": {
+        "vn-erp-connector": {
+          "command": "node",
+          "args": ["dist/vn-erp-mcp.js"],
+          "env": {
+            "VN_ERP_API_KEY": "${VN_ERP_API_KEY}"
+          },
+          "allowedTools": ["vn_einvoice_lookup", "vn_tax_id_verify"]
+        },
+        "postgres-analytics": {
+          "command": "npx",
+          "args": ["-y", "@modelcontextprotocol/server-postgres"],
+          "env": {
+            "POSTGRES_URL": "${POSTGRES_URL}"
+          },
+          "allowedTools": ["pg_execute_readonly_query"]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "mcp-slim-tool-gateway",
+  "version": "1.0.0",
+  "description": "Save 70-90% MCP schema tokens by auditing, minifying JSON schemas, and switching task-scoped profiles. | Tiết kiệm 70-90% token schema MCP qua kiểm toán, thu gọn và chuyển profile.",
+  "author": {
+    "name": "VBC"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/vbc-official/mcp-slim-tool-gateway",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "token-optimization",
+    "json-schema",
+    "context-window",
+    "gateway",
+    "cli",
+    "vietnam-enterprise"
+  ]
+}

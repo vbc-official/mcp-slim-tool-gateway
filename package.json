@@ -1,0 +1,11 @@
+{
+  "name": "mcp-slim-tool-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Audit, minify, and profile-scope MCP tool JSON schemas to save 70-90% system prompt tokens.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
